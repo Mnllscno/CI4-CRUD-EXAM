@@ -1,31 +1,31 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 
+<!-- Page Head -->
 <div class="page-head">
-    <div class="page-head-left">
+    <div>
         <h1>Students</h1>
         <p><?= count($students ?? []) ?> enrolled students in the directory.</p>
     </div>
     <div class="page-head-actions">
-        <button class="btn btn-secondary" onclick="toggleForm()">
-            <i class="bi bi-funnel"></i> Filter
-        </button>
-        <button class="btn btn-primary" id="addBtn" onclick="toggleForm()">
-            <i class="bi bi-plus"></i> Add Student
+        <div class="search-bar" style="min-width:220px;">
+            <i class="bi bi-search" style="font-size:12px;flex-shrink:0;"></i>
+            <input type="text" id="cardSearch" placeholder="Search students..." oninput="filterCards(this.value)">
+        </div>
+        <button class="btn btn-primary" onclick="toggleForm()">
+            <i class="bi bi-plus-lg"></i> Add Student
         </button>
     </div>
 </div>
 
-<!-- Inline Add / Edit Form (hidden by default unless editing) -->
-<div class="card mb-16" id="studentForm" style="<?= isset($student) ? '' : 'display:none;' ?>">
+<!-- Add / Edit Form -->
+<div class="card mb-20" id="studentForm" style="<?= isset($student) ? '' : 'display:none;' ?>;border-top:3px solid var(--green);">
     <div class="card-header">
         <span class="card-title">
-            <i class="bi bi-person-plus" style="color:var(--accent);"></i>
+            <i class="bi bi-person-plus"></i>
             <?= isset($student) ? 'Edit Student' : 'Add New Student' ?>
         </span>
-        <button class="btn btn-ghost btn-sm" onclick="toggleForm()">
-            <i class="bi bi-x-lg"></i>
-        </button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleForm()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="card-body">
         <form action="<?= isset($student) ? '/student/update/'.$student['id'] : '/student/store' ?>" method="post">
@@ -59,82 +59,95 @@
     </div>
 </div>
 
-<!-- Student Table -->
-<div class="card">
-    <div class="card-header">
-        <span class="card-title"><i class="bi bi-people" style="color:var(--accent);"></i> Student Directory</span>
-        <div style="display:flex;align-items:center;gap:8px;">
-            <div class="search-bar" style="min-width:220px;">
-                <i class="bi bi-search" style="font-size:12px;flex-shrink:0;"></i>
-                <input type="text" id="tableSearch" placeholder="Search students..." oninput="filterTable(this.value)">
-            </div>
-            <span class="badge badge-indigo" id="countBadge"><?= count($students ?? []) ?> records</span>
+<!-- Stats Row -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;">
+    <?php foreach ([
+        ['bi-people-fill',      'Total Students', count($students ?? []), 'green'],
+        ['bi-book-fill',        'Courses',        count(array_unique(array_column($students ?? [], 'course'))), 'green'],
+        ['bi-calendar-check',   'This Month',     count(array_filter($students ?? [], fn($s) => isset($s['created_at']) && date('Y-m', strtotime($s['created_at'])) === date('Y-m'))), 'green'],
+    ] as [$icon, $label, $count, $color]): ?>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-xs);">
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--green-mid);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="bi <?= $icon ?>" style="font-size:18px;color:var(--green-dark);"></i>
+        </div>
+        <div>
+            <div style="font-size:22px;font-weight:800;color:var(--text-1);line-height:1;"><?= $count ?></div>
+            <div style="font-size:11px;color:var(--text-3);font-weight:500;margin-top:3px;"><?= $label ?></div>
         </div>
     </div>
+    <?php endforeach; ?>
+</div>
 
-    <div class="data-table-wrap">
-        <table class="data-table" id="studentTable">
-            <thead>
-                <tr>
-                    <th style="width:48px;">#</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Course</th>
-                    <th>Enrolled</th>
-                    <th style="width:100px;">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (!empty($students)): foreach ($students as $i => $s): ?>
-                <tr>
-                    <td style="color:var(--text-3);font-weight:600;font-size:12px;"><?= $i + 1 ?></td>
-                    <td>
-                        <a href="/student/show/<?= $s['id'] ?>"
-                           style="font-weight:600;color:var(--text-1);transition:color .15s;"
-                           onmouseover="this.style.color='var(--accent)'"
-                           onmouseout="this.style.color='var(--text-1)'">
-                            <?= esc($s['name']) ?>
-                        </a>
-                    </td>
-                    <td style="color:var(--text-2);"><?= esc($s['email']) ?></td>
-                    <td><span class="badge badge-indigo"><?= esc($s['course']) ?></span></td>
-                    <td style="color:var(--text-3);font-size:12px;">
-                        <?= isset($s['created_at']) ? date('M d, Y', strtotime($s['created_at'])) : '—' ?>
-                    </td>
-                    <td>
-                        <div style="display:flex;gap:4px;">
-                            <a href="/student/edit/<?= $s['id'] ?>" class="btn btn-secondary btn-xs">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <form action="/student/delete/<?= $s['id'] ?>" method="post" class="d-inline"
-                                  onsubmit="return confirm('Delete <?= esc($s['name']) ?>?')">
-                                <?= csrf_field() ?>
-                                <button type="submit" class="btn btn-danger btn-xs">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                <?php endforeach; else: ?>
-                <tr>
-                    <td colspan="6">
-                        <div class="empty-state">
-                            <i class="bi bi-people"></i>
-                            <p>No students found. Add your first student above.</p>
-                        </div>
-                    </td>
-                </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
+<!-- Student Cards Grid -->
+<?php if (!empty($students)): ?>
+<div id="studentCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;">
+    <?php foreach ($students as $i => $s): ?>
+    <div class="student-card" data-name="<?= strtolower(esc($s['name'])) ?>" data-email="<?= strtolower(esc($s['email'])) ?>" data-course="<?= strtolower(esc($s['course'])) ?>"
+         style="background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-xs);transition:all .2s;"
+         onmouseover="this.style.boxShadow='0 8px 24px rgba(34,197,94,.12)';this.style.borderColor='var(--green-border)';this.style.transform='translateY(-2px)'"
+         onmouseout="this.style.boxShadow='var(--shadow-xs)';this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
 
-    <?php if (!empty($students) && isset($pager)): ?>
-    <div style="padding:12px 20px;border-top:1px solid var(--border);">
-        <?= $pager->links() ?>
+        <!-- Card top accent -->
+        <div style="height:3px;background:linear-gradient(90deg,#22c55e,#16a34a);"></div>
+
+        <div style="padding:20px;">
+            <!-- Avatar + Name -->
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(34,197,94,.25);">
+                    <?= strtoupper(substr($s['name'], 0, 1)) ?>
+                </div>
+                <div style="min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        <?= esc($s['name']) ?>
+                    </div>
+                    <div style="font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        <?= esc($s['email']) ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course badge + enrolled -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                <span class="badge badge-green"><i class="bi bi-book"></i> <?= esc($s['course']) ?></span>
+                <span style="font-size:11px;color:var(--text-3);">
+                    <?= isset($s['created_at']) ? date('M Y', strtotime($s['created_at'])) : '—' ?>
+                </span>
+            </div>
+
+            <!-- Actions -->
+            <div style="display:flex;gap:6px;">
+                <a href="/student/show/<?= $s['id'] ?>" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">
+                    <i class="bi bi-eye"></i> View
+                </a>
+                <a href="/student/edit/<?= $s['id'] ?>" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <form action="/student/delete/<?= $s['id'] ?>" method="post"
+                      onsubmit="return confirm('Delete <?= esc($s['name']) ?>?')">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger btn-sm" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
-    <?php endif; ?>
+    <?php endforeach; ?>
+</div>
+
+<?php else: ?>
+<div class="card">
+    <div class="empty-state">
+        <i class="bi bi-people" style="color:var(--green-border);"></i>
+        <p>No students found. Add your first student above.</p>
+    </div>
+</div>
+<?php endif; ?>
+
+<!-- No results message -->
+<div id="noResults" style="display:none;text-align:center;padding:48px;color:var(--text-3);">
+    <i class="bi bi-search" style="font-size:32px;display:block;margin-bottom:12px;color:var(--green-border);"></i>
+    <p style="font-size:13px;">No students match your search.</p>
 </div>
 
 <?= $this->endSection() ?>
@@ -145,16 +158,15 @@ function toggleForm() {
     const f = document.getElementById('studentForm');
     f.style.display = f.style.display === 'none' ? '' : 'none';
 }
-
-function filterTable(q) {
-    const rows = document.querySelectorAll('#studentTable tbody tr');
+function filterCards(q) {
+    const cards = document.querySelectorAll('.student-card');
     let visible = 0;
-    rows.forEach(row => {
-        const match = row.textContent.toLowerCase().includes(q.toLowerCase());
-        row.style.display = match ? '' : 'none';
+    cards.forEach(card => {
+        const match = (card.dataset.name + card.dataset.email + card.dataset.course).includes(q.toLowerCase());
+        card.style.display = match ? '' : 'none';
         if (match) visible++;
     });
-    document.getElementById('countBadge').textContent = visible + ' records';
+    document.getElementById('noResults').style.display = visible === 0 && q ? '' : 'none';
 }
 </script>
 <?= $this->endSection() ?>

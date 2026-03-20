@@ -1,113 +1,140 @@
 <?= $this->extend('layouts/main') ?>
-<?= $this->section('breadcrumb') ?>
-<div class="row align-items-center">
-    <div class="col-sm-6">
-        <h3 class="mb-0 fw-bold"><i class="bi bi-people me-2 text-success"></i>Student Management</h3>
-    </div>
-    <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-end mb-0">
-            <li class="breadcrumb-item"><a href="<?= base_url('dashboard') ?>">Home</a></li>
-            <li class="breadcrumb-item active">Students</li>
-        </ol>
-    </div>
-</div>
-<?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
-<div class="d-flex align-items-center justify-content-between mb-4">
-    <h3 class="fw-bold mb-0"><i class="bi bi-people me-2 text-success"></i>Student Management</h3>
-    <span class="badge bg-success px-3 py-2">
-        <i class="bi bi-person-badge me-1"></i>Teacher / Admin View
-    </span>
+
+<!-- Page Head -->
+<div class="page-head">
+    <div>
+        <h1>Student Management</h1>
+        <p><?= count($students) ?> students enrolled in the system.</p>
+    </div>
+    <div class="page-head-actions">
+        <div class="search-bar" style="min-width:220px;">
+            <i class="bi bi-search" style="font-size:12px;flex-shrink:0;"></i>
+            <input type="text" id="searchInput" placeholder="Search students..." oninput="filterCards(this.value)">
+        </div>
+        <span class="badge badge-green" style="padding:6px 12px;font-size:12px;" id="countBadge">
+            <?= count($students) ?> records
+        </span>
+    </div>
 </div>
 
-<div class="clean-card">
-    <div class="clean-card-header">
-        <h6 class="mb-0 text-white">
-            <i class="bi bi-table me-2"></i>All Enrolled Students
-            <span class="badge badge-green ms-2"><?= count($students) ?></span>
-        </h6>
-        <input type="text" id="searchInput" class="clean-input w-auto"
-               placeholder="🔍 Search student..." style="min-width:200px; padding: 0.4rem 1rem;">
-    </div>
-    <div class="p-0">
-        <div class="table-responsive">
-            <table class="table mb-0" id="studentTable">
-                <thead>
-                    <tr>
-                        <th class="ps-4">#</th>
-                        <th>Name</th>
-                        <th>Student ID</th>
-                        <th>Course</th>
-                        <th>Year & Section</th>
-                        <th>Email</th>
-                        <th class="text-center pe-4">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (empty($students)): ?>
-                    <tr>
-                        <td colspan="7" class="text-center text-muted py-5">
-                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>No students found.
-                        </td>
-                    </tr>
-                    <?php else: ?>
-                    <?php foreach ($students as $i => $s): ?>
-                    <tr>
-                        <td class="ps-4 text-muted small"><?= $i + 1 ?></td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <?php if (!empty($s['profile_image'])): ?>
-                                    <img src="<?= base_url('uploads/profiles/' . esc($s['profile_image'])) ?>"
-                                         class="rounded-circle border" style="width:36px;height:36px;object-fit:cover;" alt="">
-                                <?php else: ?>
-                                    <div class="rounded-circle d-flex align-items-center justify-content-center"
-                                         style="width:36px;height:36px;flex-shrink:0;background:rgba(139, 92, 246, 0.2);border: 1px solid rgba(139, 92, 246, 0.4);color:#a78bfa;">
-                                        <i class="bi bi-person-fill small"></i>
-                                    </div>
-                                <?php endif; ?>
-                                <span class="fw-semibold text-white"><?= esc($s['name']) ?></span>
-                            </div>
-                        </td>
-                        <td class="text-muted small"><?= esc($s['student_id'] ?? '—') ?></td>
-                        <td>
-                            <?php if ($s['course']): ?>
-                            <span class="badge badge-purple">
-                                <?= esc($s['course']) ?>
-                            </span>
-                            <?php else: ?>
-                            <span class="text-muted small">—</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="small text-muted">
-                            <?= $s['year_level'] ? 'Year ' . $s['year_level'] : '' ?>
-                            <?= $s['section'] ? ' — ' . esc($s['section']) : '' ?>
-                            <?= (!$s['year_level'] && !$s['section']) ? '—' : '' ?>
-                        </td>
-                        <td class="text-muted small"><?= esc($s['email']) ?></td>
-                        <td class="text-center pe-4">
-                            <a href="<?= base_url('/students/show/' . $s['id']) ?>"
-                               class="btn-secondary-custom" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-                                <i class="bi bi-eye"></i> View
-                            </a>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+<!-- Stats Strip -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;">
+    <?php
+    $courses = array_unique(array_filter(array_column($students, 'course')));
+    $withPhoto = count(array_filter($students, fn($s) => !empty($s['profile_image'])));
+    ?>
+    <?php foreach ([
+        ['bi-people-fill',      'Total Students', count($students),  '#22c55e'],
+        ['bi-book-fill',        'Courses',        count($courses),   '#0ea5e9'],
+        ['bi-person-fill',      'With Photo',     $withPhoto,        '#f59e0b'],
+    ] as [$icon, $label, $count, $color]): ?>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-xs);">
+        <div style="width:42px;height:42px;border-radius:11px;background:<?= $color ?>18;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="bi <?= $icon ?>" style="font-size:18px;color:<?= $color ?>;"></i>
+        </div>
+        <div>
+            <div style="font-size:22px;font-weight:800;color:var(--text-1);line-height:1;"><?= $count ?></div>
+            <div style="font-size:11px;color:var(--text-3);font-weight:500;margin-top:3px;"><?= $label ?></div>
         </div>
     </div>
+    <?php endforeach; ?>
 </div>
+
+<!-- Student Cards Grid -->
+<?php if (!empty($students)): ?>
+<div id="studentCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;">
+    <?php foreach ($students as $s): ?>
+    <div class="student-card"
+         data-search="<?= strtolower(esc($s['name']) . ' ' . esc($s['email'] ?? '') . ' ' . esc($s['course'] ?? '') . ' ' . esc($s['student_id'] ?? '')) ?>"
+         style="background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-xs);transition:all .2s;"
+         onmouseover="this.style.boxShadow='0 8px 24px rgba(34,197,94,.12)';this.style.borderColor='var(--green-border)';this.style.transform='translateY(-2px)'"
+         onmouseout="this.style.boxShadow='var(--shadow-xs)';this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+
+        <div style="height:3px;background:linear-gradient(90deg,#22c55e,#16a34a);"></div>
+
+        <div style="padding:20px;">
+            <!-- Avatar + Name -->
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                <?php if (!empty($s['profile_image'])): ?>
+                    <img src="<?= base_url('uploads/profiles/' . esc($s['profile_image'])) ?>"
+                         style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:2px solid var(--green-border);flex-shrink:0;" alt="">
+                <?php else: ?>
+                    <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(34,197,94,.25);">
+                        <?= strtoupper(substr($s['name'], 0, 1)) ?>
+                    </div>
+                <?php endif; ?>
+                <div style="min-width:0;">
+                    <div style="font-size:14px;font-weight:700;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        <?= esc($s['name']) ?>
+                    </div>
+                    <div style="font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        <?= esc($s['email'] ?? '') ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+                <?php if (!empty($s['student_id'])): ?>
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-2);">
+                    <i class="bi bi-person-badge-fill" style="color:var(--green);"></i>
+                    ID: <strong><?= esc($s['student_id']) ?></strong>
+                </div>
+                <?php endif; ?>
+                <?php if (!empty($s['course'])): ?>
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-2);">
+                    <i class="bi bi-book-fill" style="color:var(--green);"></i>
+                    <span class="badge badge-green" style="font-size:10px;"><?= esc($s['course']) ?></span>
+                </div>
+                <?php endif; ?>
+                <?php if (!empty($s['year_level']) || !empty($s['section'])): ?>
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-2);">
+                    <i class="bi bi-collection-fill" style="color:var(--green);"></i>
+                    <?= $s['year_level'] ? 'Year ' . esc($s['year_level']) : '' ?>
+                    <?= (!empty($s['year_level']) && !empty($s['section'])) ? ' — ' : '' ?>
+                    <?= !empty($s['section']) ? esc($s['section']) : '' ?>
+                </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- View Button -->
+            <a href="<?= base_url('/students/show/' . $s['id']) ?>" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;">
+                <i class="bi bi-eye-fill"></i> View Profile
+            </a>
+        </div>
+    </div>
+    <?php endforeach; ?>
+</div>
+
+<?php else: ?>
+<div class="card">
+    <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <p>No students found in the system.</p>
+    </div>
+</div>
+<?php endif; ?>
+
+<div id="noResults" style="display:none;text-align:center;padding:48px;color:var(--text-3);">
+    <i class="bi bi-search" style="font-size:32px;display:block;margin-bottom:12px;color:var(--green-border);"></i>
+    <p style="font-size:13px;">No students match your search.</p>
+</div>
+
 <?= $this->endSection() ?>
 
 <?= $this->section('javascript') ?>
 <script>
-document.getElementById('searchInput').addEventListener('keyup', function () {
-    const q = this.value.toLowerCase();
-    document.querySelectorAll('#studentTable tbody tr').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+function filterCards(q) {
+    const cards = document.querySelectorAll('.student-card');
+    let visible = 0;
+    cards.forEach(card => {
+        const match = card.dataset.search.includes(q.toLowerCase());
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
     });
-});
+    document.getElementById('countBadge').textContent = visible + ' records';
+    document.getElementById('noResults').style.display = visible === 0 && q ? '' : 'none';
+}
 </script>
 <?= $this->endSection() ?>

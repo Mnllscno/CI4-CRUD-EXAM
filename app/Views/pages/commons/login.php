@@ -3,312 +3,254 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign In — HSE Portal</title>
+    <title>Sign In — MNL Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            font-feature-settings: 'cv02','cv03','cv04','cv11';
-            -webkit-font-smoothing: antialiased;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             min-height: 100vh;
+            background: #f0fdf4;
             display: flex;
-            background: #fafaf9;
-            color: #1c1917;
-        }
-
-        /* ── LEFT PANEL ── */
-        .panel-left {
-            width: 480px;
-            flex-shrink: 0;
-            background: #1c1917;
-            display: flex;
-            flex-direction: column;
-            padding: 48px;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
             position: relative;
             overflow: hidden;
         }
 
-        /* Dot grid pattern */
-        .panel-left::before {
+        /* background blobs */
+        body::before {
             content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1px);
-            background-size: 28px 28px;
+            position: fixed; top: -120px; right: -120px;
+            width: 500px; height: 500px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(34,197,94,.15), transparent 70%);
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed; bottom: -100px; left: -100px;
+            width: 400px; height: 400px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(22,163,74,.12), transparent 70%);
             pointer-events: none;
         }
 
-        /* Accent glow */
-        .panel-left::after {
-            content: '';
-            position: absolute;
-            bottom: -80px;
-            left: -80px;
-            width: 360px;
-            height: 360px;
-            background: radial-gradient(circle, rgba(79,70,229,.35) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .left-brand {
+        .login-wrap {
             display: flex;
-            align-items: center;
-            gap: 12px;
-            position: relative;
-            z-index: 1;
-        }
-        .left-brand-mark {
-            width: 36px;
-            height: 36px;
-            background: #4f46e5;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 15px;
-            font-weight: 700;
-        }
-        .left-brand-name {
-            font-size: 16px;
-            font-weight: 600;
-            color: #fff;
-            letter-spacing: -0.2px;
-        }
-
-        .left-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            position: relative;
-            z-index: 1;
-        }
-        .left-content h2 {
-            font-size: 32px;
-            font-weight: 700;
-            color: #fff;
-            letter-spacing: -0.5px;
-            line-height: 1.2;
-            margin-bottom: 16px;
-        }
-        .left-content h2 span {
-            color: #818cf8;
-        }
-        .left-content p {
-            font-size: 14px;
-            color: #a8a29e;
-            line-height: 1.7;
-            max-width: 320px;
-        }
-
-        .feature-list {
-            margin-top: 40px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-        .feature-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .feature-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: rgba(79,70,229,.2);
-            border: 1px solid rgba(79,70,229,.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #818cf8;
-            font-size: 14px;
-            flex-shrink: 0;
-        }
-        .feature-text {
-            font-size: 13px;
-            color: #d4d2cf;
-            font-weight: 500;
-        }
-
-        .left-footer {
-            position: relative;
-            z-index: 1;
-            font-size: 12px;
-            color: #57534e;
-        }
-
-        /* ── RIGHT PANEL ── */
-        .panel-right {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 48px;
-        }
-
-        .auth-form-wrap {
             width: 100%;
-            max-width: 380px;
+            max-width: 900px;
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(15,23,42,.12);
+            position: relative;
+            z-index: 1;
         }
 
-        .auth-eyebrow {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #4f46e5;
-            margin-bottom: 12px;
+        /* ── LEFT: Branding ── */
+        .login-brand {
+            width: 380px;
+            flex-shrink: 0;
+            background: linear-gradient(160deg, #16a34a 0%, #15803d 50%, #14532d 100%);
+            padding: 48px 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
         }
-        .auth-heading {
-            font-size: 26px;
-            font-weight: 700;
-            letter-spacing: -0.4px;
-            color: #1c1917;
-            margin-bottom: 6px;
+        .login-brand::before {
+            content: '';
+            position: absolute; inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 80%, rgba(255,255,255,.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,.06) 0%, transparent 50%);
         }
-        .auth-sub {
-            font-size: 13px;
-            color: #a8a29e;
-            margin-bottom: 32px;
+        .login-brand::after {
+            content: '';
+            position: absolute;
+            bottom: -60px; right: -60px;
+            width: 280px; height: 280px;
+            border-radius: 50%;
+            border: 40px solid rgba(255,255,255,.05);
         }
 
-        .field { margin-bottom: 18px; }
+        .brand-logo {
+            display: flex; align-items: center; gap: 12px;
+            position: relative; z-index: 1;
+        }
+        .brand-icon {
+            width: 42px; height: 42px;
+            background: rgba(255,255,255,.2);
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: 800; color: #fff;
+            backdrop-filter: blur(10px);
+        }
+        .brand-name { font-size: 18px; font-weight: 700; color: #fff; }
+
+        .brand-content {
+            flex: 1; display: flex; flex-direction: column;
+            justify-content: center; position: relative; z-index: 1;
+        }
+        .brand-content h2 {
+            font-size: 28px; font-weight: 800; color: #fff;
+            line-height: 1.25; letter-spacing: -0.5px; margin-bottom: 14px;
+        }
+        .brand-content h2 em { font-style: normal; color: #86efac; }
+        .brand-content p { font-size: 13px; color: rgba(255,255,255,.7); line-height: 1.7; }
+
+        .brand-stats {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 10px; margin-top: 32px;
+        }
+        .brand-stat {
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 12px; padding: 14px;
+            backdrop-filter: blur(10px);
+        }
+        .brand-stat-val { font-size: 22px; font-weight: 800; color: #fff; line-height: 1; }
+        .brand-stat-lbl { font-size: 11px; color: rgba(255,255,255,.6); margin-top: 4px; font-weight: 500; }
+
+        .brand-footer {
+            position: relative; z-index: 1;
+            font-size: 11px; color: rgba(255,255,255,.4);
+        }
+
+        /* ── RIGHT: Form ── */
+        .login-form-side {
+            flex: 1; padding: 48px 44px;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .form-eyebrow {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #dcfce7; color: #15803d;
+            border: 1px solid #bbf7d0;
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.07em; padding: 4px 12px; border-radius: 99px;
+            margin-bottom: 20px;
+        }
+        .form-heading {
+            font-size: 26px; font-weight: 800; color: #0f172a;
+            letter-spacing: -0.5px; margin-bottom: 6px;
+        }
+        .form-sub { font-size: 13px; color: #94a3b8; margin-bottom: 32px; }
+
+        .field { margin-bottom: 16px; }
         .field label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: #57534e;
-            margin-bottom: 6px;
+            display: block; font-size: 12px; font-weight: 600;
+            color: #334155; margin-bottom: 6px;
         }
         .input-wrap { position: relative; }
+        .input-icon {
+            position: absolute; left: 12px; top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8; font-size: 14px; pointer-events: none;
+        }
         .input-wrap input {
-            width: 100%;
-            height: 40px;
-            padding: 0 40px 0 12px;
-            border: 1px solid #e2e0dd;
-            border-radius: 8px;
-            font-size: 13px;
-            font-family: inherit;
-            color: #1c1917;
-            background: #fff;
-            outline: none;
-            transition: all .15s;
+            width: 100%; height: 42px;
+            padding: 0 40px 0 38px;
+            border: 1.5px solid #e2e8f0; border-radius: 10px;
+            font-size: 13px; font-family: inherit; color: #0f172a;
+            background: #f8fafc; outline: none; transition: all .15s;
         }
         .input-wrap input:focus {
-            border-color: #4f46e5;
-            box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+            border-color: #22c55e;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(34,197,94,.12);
         }
-        .input-wrap input::placeholder { color: #a8a29e; }
-        .input-wrap .eye-btn {
-            position: absolute;
-            right: 10px;
-            top: 50%;
+        .input-wrap input::placeholder { color: #cbd5e1; }
+        .eye-btn {
+            position: absolute; right: 12px; top: 50%;
             transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: #a8a29e;
-            cursor: pointer;
-            font-size: 14px;
-            padding: 0;
-            line-height: 1;
+            background: none; border: none; color: #94a3b8;
+            cursor: pointer; font-size: 14px; padding: 0; line-height: 1;
             transition: color .15s;
         }
-        .input-wrap .eye-btn:hover { color: #57534e; }
+        .eye-btn:hover { color: #16a34a; }
 
-        .btn-submit {
-            width: 100%;
-            height: 40px;
-            background: #4f46e5;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background .15s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+        .btn-login {
+            width: 100%; height: 44px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff; border: none; border-radius: 10px;
+            font-size: 14px; font-weight: 700; font-family: inherit;
+            cursor: pointer; transition: all .15s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
             margin-top: 8px;
+            box-shadow: 0 4px 14px rgba(34,197,94,.3);
         }
-        .btn-submit:hover { background: #4338ca; }
+        .btn-login:hover {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            box-shadow: 0 6px 20px rgba(34,197,94,.4);
+            transform: translateY(-1px);
+        }
 
-        .auth-footer-link {
-            text-align: center;
-            margin-top: 24px;
-            font-size: 13px;
-            color: #a8a29e;
+        .form-footer {
+            text-align: center; margin-top: 24px;
+            font-size: 13px; color: #94a3b8;
         }
-        .auth-footer-link a {
-            color: #4f46e5;
-            font-weight: 600;
-            text-decoration: none;
-        }
-        .auth-footer-link a:hover { text-decoration: underline; }
+        .form-footer a { color: #16a34a; font-weight: 600; }
+        .form-footer a:hover { text-decoration: underline; }
 
         .alert-box {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 20px;
-            border: 1px solid;
+            display: flex; align-items: flex-start; gap: 8px;
+            padding: 10px 12px; border-radius: 10px;
+            font-size: 13px; font-weight: 500; margin-bottom: 20px; border: 1px solid;
         }
         .alert-error   { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
         .alert-success { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
 
-        @media (max-width: 768px) {
-            .panel-left { display: none; }
-        }
+        @media (max-width: 700px) { .login-brand { display: none; } }
     </style>
 </head>
 <body>
 
-<div class="panel-left">
-    <div class="left-brand">
-        <div class="left-brand-mark">HSE</div>
-        <span class="left-brand-name">HSE Portal</span>
-    </div>
+<div class="login-wrap">
 
-    <div class="left-content">
-        <h2>Manage your school<br>with <span>confidence.</span></h2>
-        <p>A unified platform for administrators, teachers, coordinators, and students to collaborate and track academic progress.</p>
+    <!-- LEFT BRAND -->
+    <div class="login-brand">
+        <div class="brand-logo">
+            <div class="brand-icon">MNL</div>
+            <span class="brand-name">MNL Portal</span>
+        </div>
 
-        <div class="feature-list">
-            <div class="feature-item">
-                <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
-                <span class="feature-text">Role-based access control</span>
-            </div>
-            <div class="feature-item">
-                <div class="feature-icon"><i class="bi bi-people"></i></div>
-                <span class="feature-text">Student & staff management</span>
-            </div>
-            <div class="feature-item">
-                <div class="feature-icon"><i class="bi bi-bar-chart-line"></i></div>
-                <span class="feature-text">Real-time analytics & reports</span>
+        <div class="brand-content">
+            <h2>Your school,<br><em>smarter</em> every day.</h2>
+            <p>A unified platform for administrators, teachers, coordinators, and students to collaborate and track academic progress.</p>
+
+            <div class="brand-stats">
+                <div class="brand-stat">
+                    <div class="brand-stat-val">1,248</div>
+                    <div class="brand-stat-lbl">Students enrolled</div>
+                </div>
+                <div class="brand-stat">
+                    <div class="brand-stat-val">18</div>
+                    <div class="brand-stat-lbl">Active courses</div>
+                </div>
+                <div class="brand-stat">
+                    <div class="brand-stat-val">4</div>
+                    <div class="brand-stat-lbl">User roles</div>
+                </div>
+                <div class="brand-stat">
+                    <div class="brand-stat-val">99%</div>
+                    <div class="brand-stat-lbl">Uptime</div>
+                </div>
             </div>
         </div>
+
+        <div class="brand-footer">© <?= date('Y') ?> MNL Portal. All rights reserved.</div>
     </div>
 
-    <div class="left-footer">© <?= date('Y') ?> HSE Portal. All rights reserved.</div>
-</div>
-
-<div class="panel-right">
-    <div class="auth-form-wrap">
-        <div class="auth-eyebrow">Welcome back</div>
-        <h1 class="auth-heading">Sign in to HSE Portal</h1>
-        <p class="auth-sub">Enter your credentials to access your account.</p>
+    <!-- RIGHT FORM -->
+    <div class="login-form-side">
+        <div class="form-eyebrow"><i class="bi bi-patch-check-fill"></i> Secure Login</div>
+        <h1 class="form-heading">Welcome back!</h1>
+        <p class="form-sub">Sign in to your MNL Portal account.</p>
 
         <?php if (session()->getFlashdata('notif_error')): ?>
         <div class="alert-box alert-error">
@@ -327,27 +269,32 @@
             <div class="field">
                 <label for="inputEmail">Email address</label>
                 <div class="input-wrap">
-                    <input type="email" id="inputEmail" name="inputEmail" placeholder="you@school.edu" required autocomplete="email">
+                    <i class="bi bi-envelope input-icon"></i>
+                    <input type="email" id="inputEmail" name="inputEmail"
+                           placeholder="you@school.edu" required autocomplete="email">
                 </div>
             </div>
             <div class="field">
                 <label for="inputPassword">Password</label>
                 <div class="input-wrap">
-                    <input type="password" id="inputPassword" name="inputPassword" placeholder="Enter your password" required autocomplete="current-password">
+                    <i class="bi bi-lock input-icon"></i>
+                    <input type="password" id="inputPassword" name="inputPassword"
+                           placeholder="Enter your password" required autocomplete="current-password">
                     <button type="button" class="eye-btn" onclick="togglePwd()">
                         <i class="bi bi-eye" id="eyeIco"></i>
                     </button>
                 </div>
             </div>
-            <button type="submit" class="btn-submit">
-                Sign in <i class="bi bi-arrow-right"></i>
+            <button type="submit" class="btn-login">
+                <i class="bi bi-box-arrow-in-right"></i> Sign in to Portal
             </button>
         </form>
 
-        <div class="auth-footer-link">
-            Don't have an account? <a href="<?= base_url('register') ?>">Create one</a>
+        <div class="form-footer">
+            Don't have an account? <a href="<?= base_url('register') ?>">Register here</a>
         </div>
     </div>
+
 </div>
 
 <script>
